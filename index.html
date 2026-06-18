@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RiskSIM Lab | Documento</title>
+  <style>
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth;background:#ffffff}
+    body{
+      margin:0;
+      background:#ffffff;
+      color:#111827;
+      font-family:Arial, Helvetica, sans-serif;
+    }
+    .boton-superior{
+      position:sticky;
+      top:0;
+      z-index:1000;
+      width:100%;
+      min-height:58px;
+      display:flex;
+      justify-content:flex-end;
+      align-items:center;
+      padding:8px 18px;
+      background:rgba(255,255,255,.97);
+      border-bottom:1px solid #dbeafe;
+      box-shadow:0 4px 14px rgba(15,23,42,.10);
+    }
+    .boton-superior a{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      min-height:40px;
+      padding:10px 18px;
+      border-radius:999px;
+      background:#0b5ed7;
+      color:#ffffff;
+      font-weight:800;
+      font-size:15px;
+      text-decoration:none;
+      box-shadow:0 8px 18px rgba(11,94,215,.24);
+    }
+    .boton-superior a:hover{background:#084db3}
+    .documento{
+      width:100%;
+      margin:0;
+      padding:8px 0 18px;
+      background:#ffffff;
+    }
+    .pagina{
+      display:block;
+      width:100%;
+      max-width:1120px;
+      height:auto;
+      margin:0 auto 8px;
+      padding:0;
+      border:0;
+      background:#ffffff;
+    }
+    .pagina:last-child{margin-bottom:0}
+    @media(max-width:700px){
+      .boton-superior{justify-content:center;padding:8px 10px}
+      .boton-superior a{width:100%;max-width:320px;font-size:14px}
+      .pagina{max-width:100%}
+    }
+    @media print{
+      .boton-superior{display:none}
+      .pagina{max-width:100%;page-break-after:always}
+    }
+  </style>
+</head>
+<body>
+  <div class="boton-superior">
+    <a href="app.html#simulacion">Ir a simulador</a>
+  </div>
+
+  <main class="documento" aria-label="Documento completo RiskSIM Lab">
+    <img class="pagina" src="assets/documento/page-1.png" alt="Página 1 del documento RiskSIM Lab" />
+    <img class="pagina" src="assets/documento/page-2.png" alt="Página 2 del documento RiskSIM Lab" />
+    <img class="pagina" src="assets/documento/page-3.png" alt="Página 3 del documento RiskSIM Lab" />
+    <img class="pagina" src="assets/documento/page-4.png" alt="Página 4 del documento RiskSIM Lab" />
+    <img class="pagina" src="assets/documento/page-5.png" alt="Página 5 del documento RiskSIM Lab" />
+    <img class="pagina" src="assets/documento/page-6.png" alt="Página 6 del documento RiskSIM Lab" />
+    <img class="pagina" src="assets/documento/page-7.png" alt="Página 7 del documento RiskSIM Lab" />
+    <img class="pagina" src="assets/documento/page-8.png" alt="Página 8 del documento RiskSIM Lab" />
+    <img class="pagina" src="assets/documento/page-9.png" alt="Página 9 del documento RiskSIM Lab" />
+  </main>
+</body>
+</html>

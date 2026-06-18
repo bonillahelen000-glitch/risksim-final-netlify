@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RiskSIM Lab | Simulación 3D + Gemini IA</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
+  <style>
+    :root{
+      --navy:#071d49;
+      --blue:#0b5ed7;
+      --blue2:#1389ff;
+      --cyan:#4cc9f0;
+      --soft:#eef6ff;
+      --ink:#16233f;
+      --muted:#667085;
+      --line:#dbeafe;
+      --card:#ffffff;
+      --success:#10b981;
+      --warn:#f59e0b;
+      --danger:#ef4444;
+      --shadow:0 22px 60px rgba(5, 34, 79,.14);
+      --radius:26px;
+    }
+    *{box-sizing:border-box}
+
+    .aviso-local-3d{position:sticky;top:76px;z-index:90;background:#fff7ed;color:#9a3412;border-bottom:1px solid #fed7aa;padding:10px 18px;text-align:center;font-weight:800}
+
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      font-family:Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color:var(--ink);
+      background:
+        radial-gradient(circle at 12% 10%, rgba(76,201,240,.18), transparent 34%),
+        radial-gradient(circle at 90% 4%, rgba(11,94,215,.16), transparent 32%),
+        linear-gradient(180deg,#f8fbff 0%, #eef6ff 46%, #ffffff 100%);
+    }
+    a{text-decoration:none;color:inherit}
+    .container{width:min(1180px,92vw);margin:auto}
+    .nav{
+      position:sticky;top:0;z-index:50;
+      background:rgba(255,255,255,.82);
+      backdrop-filter:blur(18px);
+      border-bottom:1px solid rgba(219,234,254,.8);
+    }
+    .nav-inner{height:76px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+    .brand{display:flex;align-items:center;gap:12px;font-weight:900;color:var(--navy)}
+    .brand img{width:48px;height:48px;border-radius:14px;object-fit:cover;box-shadow:0 8px 22px rgba(11,94,215,.18)}
+    .brand span{font-size:1.18rem;letter-spacing:-.02em}
+    .links{display:flex;align-items:center;gap:22px;font-size:.95rem;color:#344054;font-weight:650}
+    .links a{padding:10px 0;border-bottom:2px solid transparent}
+    .links a:hover{color:var(--blue);border-color:var(--blue)}
+    .actions{display:flex;gap:10px;align-items:center}
+    .btn{
+      border:0;border-radius:999px;padding:12px 18px;
+      font-weight:800;cursor:pointer;transition:.2s ease;
+      display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    }
+    .btn-primary{background:linear-gradient(135deg,var(--blue),var(--blue2));color:white;box-shadow:0 12px 24px rgba(11,94,215,.25)}
+    .btn-primary:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(11,94,215,.32)}
+    .btn-ghost{background:#eef6ff;color:var(--blue);border:1px solid var(--line)}
+    .btn-dark{background:var(--navy);color:white}
+    .hero{padding:76px 0 42px}
+    .hero-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:40px;align-items:center}
+    .badge{display:inline-flex;gap:8px;align-items:center;padding:9px 14px;background:white;border:1px solid var(--line);border-radius:999px;color:var(--blue);font-weight:800;font-size:.92rem;box-shadow:0 12px 30px rgba(8,42,92,.08)}
+    h1{font-size:clamp(2.5rem,5vw,5.5rem);line-height:.95;margin:18px 0 18px;color:var(--navy);letter-spacing:-.075em}
+    .lead{font-size:1.18rem;line-height:1.75;color:#475467;max-width:780px;margin:0 0 28px}
+    .hero-card{background:linear-gradient(180deg,#fff,#f7fbff);border:1px solid var(--line);border-radius:34px;box-shadow:var(--shadow);padding:28px;position:relative;overflow:hidden}
+    .hero-card::before{content:"";position:absolute;inset:-80px -90px auto auto;width:240px;height:240px;background:rgba(76,201,240,.23);border-radius:50%;filter:blur(8px)}
+    .logo-big{width:100%;border-radius:24px;background:white;display:block;box-shadow:inset 0 0 0 1px #eef2ff}
+    .hero-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px;position:relative}
+    .stat{background:#fff;border:1px solid var(--line);border-radius:20px;padding:14px;text-align:center}
+    .stat strong{display:block;color:var(--blue);font-size:1.4rem}
+    .stat span{font-size:.82rem;color:var(--muted)}
+    section{padding:72px 0}
+    .section-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:28px}
+    .eyebrow{font-weight:900;color:var(--blue);letter-spacing:.12em;text-transform:uppercase;font-size:.78rem}
+    h2{font-size:clamp(2rem,3vw,3.2rem);margin:8px 0 0;color:var(--navy);letter-spacing:-.045em}
+    .section-head p{max-width:520px;color:var(--muted);line-height:1.65;margin:0}
+    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+    .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+    .card{background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 14px 40px rgba(8,42,92,.08);padding:24px}
+    .card h3{margin:0 0 10px;color:var(--navy);font-size:1.25rem}
+    .card p{color:#526072;line-height:1.62;margin:0}
+    .sim-wrap{display:grid;grid-template-columns:.92fr 1.08fr;gap:24px;align-items:start}
+    label{display:block;font-size:.85rem;font-weight:850;color:#344054;margin:0 0 7px}
+    input,select,textarea{width:100%;border:1px solid #d0e4ff;background:#fbfdff;border-radius:15px;padding:13px 14px;font:inherit;outline:none;color:#172b4d}
+    input:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(19,137,255,.12)}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .full{grid-column:1/-1}
+    .result-panel{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0}
+    .result{padding:18px;border-radius:22px;background:linear-gradient(180deg,#f7fbff,#fff);border:1px solid var(--line);text-align:center}
+    .result span{display:block;color:var(--muted);font-size:.82rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em}
+    .result strong{font-size:1.6rem;color:var(--navy)}
+    .level{display:inline-flex;border-radius:999px;padding:10px 14px;font-weight:900;background:#e8fff6;color:#087b55}
+    .chart-box{height:300px;margin-top:18px}
+    .tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+    .tab{padding:10px 14px;border:1px solid var(--line);background:#fff;border-radius:999px;color:var(--blue);font-weight:800;cursor:pointer}
+    .tab.active{background:var(--blue);color:#fff}
+    .viewer-3d{min-height:410px;border-radius:30px;border:1px solid var(--line);background:radial-gradient(circle at 48% 42%, #ffffff 0%, #eef6ff 60%, #dceeff 100%);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+    .scene{width:300px;height:260px;position:relative;transform-style:preserve-3d;animation:floatMotor 5s ease-in-out infinite;perspective:1000px}
+    @keyframes floatMotor{0%,100%{transform:translateY(2px) rotateX(9deg) rotateY(-18deg)}50%{transform:translateY(-10px) rotateX(12deg) rotateY(22deg)}}
+    .motor-body{position:absolute;left:60px;top:78px;width:170px;height:95px;border-radius:24px;background:linear-gradient(135deg,#0b5ed7,#6ec6ff);box-shadow:0 22px 34px rgba(11,94,215,.25), inset 0 0 0 8px rgba(255,255,255,.35)}
+    .motor-body::before{content:"";position:absolute;inset:16px 28px;border-radius:18px;border:8px solid rgba(255,255,255,.45)}
+    .motor-fan{position:absolute;left:27px;top:82px;width:86px;height:86px;border-radius:50%;background:conic-gradient(from 45deg,#0b5ed7,#eaf6ff,#0b5ed7,#dbeafe,#0b5ed7);box-shadow:inset 0 0 0 12px #b9ddff,0 14px 26px rgba(8,42,92,.14);animation:spin 5s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .motor-shaft{position:absolute;left:220px;top:112px;width:92px;height:26px;border-radius:20px;background:linear-gradient(90deg,#0a377d,#93c5fd)}
+    .motor-base{position:absolute;left:85px;top:170px;width:142px;height:32px;border-radius:10px;background:#071d49;box-shadow:0 18px 25px rgba(7,29,73,.18)}
+    .hotspot{position:absolute;width:16px;height:16px;border-radius:50%;background:var(--danger);box-shadow:0 0 0 10px rgba(239,68,68,.16);animation:pulse 1.6s infinite}
+    .hotspot.h1{left:115px;top:75px}.hotspot.h2{left:235px;top:110px}.hotspot.h3{left:64px;top:156px;background:var(--warn);box-shadow:0 0 0 10px rgba(245,158,11,.16)}
+    @keyframes pulse{50%{transform:scale(1.22)}}
+    .viewer-label{position:absolute;left:20px;top:20px;background:white;border:1px solid var(--line);border-radius:999px;padding:10px 14px;color:var(--blue);font-weight:900}
+    .viewer-note{position:absolute;right:20px;bottom:20px;background:rgba(255,255,255,.78);border:1px solid var(--line);border-radius:18px;padding:12px;color:#536176;font-size:.9rem;max-width:250px}
+
+    .risk3d-layout{display:grid;grid-template-columns:1.25fr .75fr;gap:24px;align-items:stretch}
+    .viewer-3d-pro{min-height:560px;padding:0;background:radial-gradient(circle at 50% 32%,#ffffff 0%,#eef6ff 42%,#d8ebff 100%)}
+    .viewer-topbar{position:absolute;left:20px;right:20px;top:18px;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:14px}
+    .viewer-topbar span{background:#ffffff;border:1px solid rgba(255,255,255,.7);border-radius:999px;padding:10px 14px;color:#0b5ed7;font-weight:900;box-shadow:0 14px 30px rgba(11,94,215,.22)}
+    .viewer-topbar strong{background:#f8fafc;color:#0f172a;border:1px solid rgba(255,255,255,.75);border-radius:999px;padding:10px 14px;font-size:.92rem;box-shadow:0 14px 30px rgba(15,23,42,.20)}
+    .scene-pro{width:min(520px,90%);height:370px;position:relative;transform-style:preserve-3d;perspective:1100px;animation:orbit3D 7s ease-in-out infinite}
+    @keyframes orbit3D{0%,100%{transform:translateY(8px) rotateX(58deg) rotateZ(-16deg)}50%{transform:translateY(-6px) rotateX(58deg) rotateZ(16deg)}}
+    .floor-grid{position:absolute;inset:38px -28px 0;border-radius:50%;background:repeating-linear-gradient(90deg,rgba(11,94,215,.12) 0 1px,transparent 1px 28px),repeating-linear-gradient(0deg,rgba(11,94,215,.10) 0 1px,transparent 1px 28px);transform:translateZ(-56px);opacity:.55}
+    .risk-halo{position:absolute;left:50%;top:52%;width:330px;height:190px;border-radius:50%;transform:translate(-50%,-50%) translateZ(-30px);background:radial-gradient(circle,rgba(16,185,129,.26),transparent 66%);filter:blur(4px)}
+    .risk-halo.medium{background:radial-gradient(circle,rgba(245,158,11,.30),transparent 66%)}
+    .risk-halo.high{background:radial-gradient(circle,rgba(239,68,68,.32),transparent 66%)}
+    .machine{position:absolute;inset:0;display:none;transform-style:preserve-3d}
+    .machine.active{display:block}
+    .motor-case-pro{position:absolute;left:150px;top:140px;width:220px;height:116px;border-radius:28px;background:linear-gradient(135deg,#073b86,#1389ff 58%,#9bdcff);box-shadow:0 30px 50px rgba(7,29,73,.25),inset 0 0 0 10px rgba(255,255,255,.32)}
+    .motor-ribs-pro{position:absolute;left:176px;top:153px;width:164px;height:90px;border-radius:18px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.45) 0 8px,transparent 8px 22px)}
+    .motor-fan-pro{position:absolute;left:88px;top:144px;width:108px;height:108px;border-radius:50%;background:conic-gradient(from 0deg,#071d49,#dceeff,#0b5ed7,#fff,#071d49);box-shadow:inset 0 0 0 16px #b9ddff,0 18px 35px rgba(7,29,73,.22);animation:spin 3.2s linear infinite}
+    .motor-shaft-pro{position:absolute;left:360px;top:184px;width:118px;height:28px;border-radius:99px;background:linear-gradient(90deg,#071d49,#93c5fd);box-shadow:0 12px 20px rgba(7,29,73,.18)}
+    .motor-base-pro{position:absolute;left:154px;top:250px;width:210px;height:38px;border-radius:12px;background:#071d49;box-shadow:0 22px 30px rgba(7,29,73,.20)}
+    .pump-body{position:absolute;left:175px;top:135px;width:150px;height:145px;border-radius:50%;background:linear-gradient(135deg,#0b5ed7,#69c7ff);box-shadow:0 26px 44px rgba(7,29,73,.24),inset 0 0 0 12px rgba(255,255,255,.32)}
+    .pump-cover{position:absolute;left:210px;top:168px;width:80px;height:80px;border-radius:50%;background:#eef6ff;border:14px solid #0b5ed7}
+    .pump-pipe{position:absolute;top:183px;width:135px;height:32px;border-radius:99px;background:linear-gradient(90deg,#071d49,#93c5fd)}
+    .pipe-left{left:52px}.pipe-right{left:318px}
+    .pump-base{position:absolute;left:150px;top:278px;width:210px;height:38px;border-radius:14px;background:#071d49}
+    .tank{position:absolute;left:110px;top:175px;width:300px;height:92px;border-radius:60px;background:linear-gradient(135deg,#0b5ed7,#9bdcff);box-shadow:0 26px 44px rgba(7,29,73,.24),inset 0 0 0 9px rgba(255,255,255,.28)}
+    .compressor-head{position:absolute;left:205px;top:110px;width:112px;height:86px;border-radius:22px;background:linear-gradient(135deg,#071d49,#1389ff);box-shadow:0 20px 30px rgba(7,29,73,.18)}
+    .compressor-gauge{position:absolute;left:314px;top:116px;width:48px;height:48px;border-radius:50%;background:#fff;border:8px solid #0b5ed7}
+    .compressor-base{position:absolute;left:136px;top:265px;width:250px;height:36px;border-radius:14px;background:#071d49}
+    .hotspot-pro{position:absolute;z-index:6;width:34px;height:34px;border:0;border-radius:50%;background:#ef4444;color:#fff;font-weight:900;cursor:pointer;box-shadow:0 0 0 12px rgba(239,68,68,.16),0 14px 28px rgba(7,29,73,.22);animation:pulse 1.45s infinite}
+    .hp-temp{left:238px;top:118px}.hp-axis{left:392px;top:176px}.hp-lube{left:126px;top:250px;background:#f59e0b;box-shadow:0 0 0 12px rgba(245,158,11,.18),0 14px 28px rgba(7,29,73,.22)}
+    .viewer-note-pro{left:20px;right:20px;bottom:18px;max-width:none;display:grid;gap:4px}
+    .viewer-note-pro b{color:var(--navy)}
+    .viewer-note-pro span{color:#536176}
+    .control-3d label{display:block;margin:14px 0 8px;color:#344054;font-weight:900}
+    .control-3d select{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:16px;font:inherit;background:#fff}
+    .risk-meter{margin:18px 0}
+    .meter-head{display:flex;justify-content:space-between;gap:12px;font-size:.92rem;color:#526072;margin-bottom:8px}
+    .meter-head strong{color:var(--navy)}
+    .meter-bar{height:14px;background:#e8f2ff;border-radius:999px;overflow:hidden}
+    .meter-bar span{display:block;width:8%;height:100%;border-radius:999px;background:linear-gradient(90deg,#10b981,#0b5ed7);transition:width .35s ease}
+    .meter-bar span.medium{background:linear-gradient(90deg,#f59e0b,#fb923c)}
+    .meter-bar span.high{background:linear-gradient(90deg,#ef4444,#be123c)}
+    .card-mini{margin-top:16px;border:1px solid var(--line);border-radius:22px;background:#f8fbff;padding:16px}
+    .card-mini h4{margin:0 0 8px;color:var(--navy)}
+    .card-mini p{margin:0;color:#526072;line-height:1.6}
+    @keyframes pulseHotspot{0%{transform:scale(1);box-shadow:0 0 0 12px rgba(255,255,255,.10),0 0 0 22px rgba(239,68,68,.18),0 18px 36px rgba(0,0,0,.42)}50%{transform:scale(1.04);box-shadow:0 0 0 14px rgba(255,255,255,.12),0 0 0 26px rgba(239,68,68,.24),0 20px 38px rgba(0,0,0,.46)}100%{transform:scale(1);box-shadow:0 0 0 12px rgba(255,255,255,.10),0 0 0 22px rgba(239,68,68,.18),0 18px 36px rgba(0,0,0,.42)}}
+
+    .risk3d-info{margin-top:24px}
+    .scene-pro.inspect{animation:inspect3D 1.2s ease-in-out 1}
+    @keyframes inspect3D{0%{transform:translateY(8px) rotateX(58deg) rotateZ(-16deg) scale(1)}50%{transform:translateY(-14px) rotateX(62deg) rotateZ(28deg) scale(1.05)}100%{transform:translateY(8px) rotateX(58deg) rotateZ(-16deg) scale(1)}}
+
+
+    .viewer-3d-real{min-height:620px;background:linear-gradient(180deg,#223048 0%,#121923 100%);border:1px solid rgba(255,255,255,.12);box-shadow:0 32px 80px rgba(5,8,15,.34);padding:0;overflow:hidden}
+    .viewer-3d-real::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 36%,rgba(255,255,255,.10),transparent 34%),radial-gradient(circle at 50% 70%,rgba(59,130,246,.22),transparent 44%),linear-gradient(180deg,#1f2937 0%,#101827 100%);pointer-events:none}
+    .model-stage{position:absolute;inset:74px 18px 92px;border-radius:22px;background:radial-gradient(circle at 50% 42%,#2d3748 0%,#1f2937 38%,#111827 100%);overflow:hidden;border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 0 40px rgba(255,255,255,.05), inset 0 -30px 70px rgba(0,0,0,.28)}
+    .model-stage model-viewer{width:100%;height:100%;--poster-color:#1b1d22;background:#1b1d22}
+
+    .loading3d{width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:#fff;background:#1b1d22;font-weight:900;font-size:1.1rem}
+
+    .viewer-topbar{position:absolute;left:20px;right:20px;top:18px;z-index:7;display:flex;align-items:center;justify-content:space-between;gap:14px}
+    .viewer-topbar span{background:#ffffff;border:1px solid rgba(255,255,255,.7);border-radius:999px;padding:10px 14px;color:#0b5ed7;font-weight:900;box-shadow:0 14px 30px rgba(11,94,215,.22)}
+    .viewer-topbar strong{background:#f8fafc;color:#0f172a;border:1px solid rgba(255,255,255,.75);border-radius:999px;padding:10px 14px;font-size:.92rem;box-shadow:0 14px 30px rgba(15,23,42,.20)}
+    .viewer-note-real{left:20px;right:20px;bottom:18px;max-width:none;display:grid;gap:4px;z-index:7;background:rgba(255,255,255,.96);border:1px solid rgba(148,163,184,.35);box-shadow:0 18px 38px rgba(15,23,42,.24)}
+    .viewer-note-real b{color:var(--navy)}
+    .viewer-note-real span{color:#536176}
+    .hotspot-real{position:absolute;z-index:9;border:2px solid rgba(255,255,255,.88);border-radius:999px;background:linear-gradient(180deg,#ff6b6b 0%,#dc2626 100%);color:#fff;font-weight:900;padding:10px 14px;cursor:pointer;box-shadow:0 0 0 12px rgba(255,255,255,.10),0 0 0 22px rgba(239,68,68,.18),0 18px 36px rgba(0,0,0,.42);font-size:.9rem;text-shadow:0 1px 2px rgba(0,0,0,.35);letter-spacing:.2px;animation:pulseHotspot 1.8s infinite}
+    .hotspot-real:hover{transform:scale(1.06);filter:brightness(1.06)}
+    .hotspot-temp{left:52%;top:22%;background:linear-gradient(180deg,#ff7a7a 0%,#dc2626 100%)}
+    .hotspot-axis{left:66%;top:49%;background:linear-gradient(180deg,#60a5fa 0%,#1d4ed8 100%);box-shadow:0 0 0 12px rgba(255,255,255,.10),0 0 0 22px rgba(37,99,235,.18),0 18px 36px rgba(0,0,0,.42)}
+    .hotspot-lube{left:34%;top:66%;background:linear-gradient(180deg,#fbbf24 0%,#d97706 100%);box-shadow:0 0 0 12px rgba(255,255,255,.10),0 0 0 22px rgba(245,158,11,.20),0 18px 36px rgba(0,0,0,.42)}
+    .control-3d label{display:block;margin:14px 0 8px;color:#344054;font-weight:900}
+    .control-3d select{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:16px;font:inherit;background:#fff}
+    .risk-meter{margin:18px 0}
+    .meter-head{display:flex;justify-content:space-between;gap:12px;font-size:.92rem;color:#526072;margin-bottom:8px}
+    .meter-head strong{color:var(--navy)}
+    .meter-bar{height:14px;background:#e8f2ff;border-radius:999px;overflow:hidden}
+    .meter-bar span{display:block;width:8%;height:100%;border-radius:999px;background:linear-gradient(90deg,#10b981,#0b5ed7);transition:width .35s ease}
+    .meter-bar span.medium{background:linear-gradient(90deg,#f59e0b,#fb923c)}
+    .meter-bar span.high{background:linear-gradient(90deg,#ef4444,#be123c)}
+    .card-mini{margin-top:16px;border:1px solid var(--line);border-radius:22px;background:#f8fbff;padding:16px}
+    .card-mini h4{margin:0 0 8px;color:var(--navy)}
+    .card-mini p{margin:0;color:#526072;line-height:1.6}
+    @keyframes pulseHotspot{0%{transform:scale(1);box-shadow:0 0 0 12px rgba(255,255,255,.10),0 0 0 22px rgba(239,68,68,.18),0 18px 36px rgba(0,0,0,.42)}50%{transform:scale(1.04);box-shadow:0 0 0 14px rgba(255,255,255,.12),0 0 0 26px rgba(239,68,68,.24),0 20px 38px rgba(0,0,0,.46)}100%{transform:scale(1);box-shadow:0 0 0 12px rgba(255,255,255,.10),0 0 0 22px rgba(239,68,68,.18),0 18px 36px rgba(0,0,0,.42)}}
+
+    .risk3d-layout{display:grid;grid-template-columns:1.25fr .75fr;gap:24px;align-items:stretch}
+    .risk3d-info{margin-top:24px}
+
+    .ai-box{background:linear-gradient(135deg,#071d49,#0b5ed7);color:#fff;border-radius:30px;padding:26px;box-shadow:var(--shadow);overflow:hidden;position:relative}
+    .ai-box::after{content:"✦";position:absolute;right:30px;top:18px;font-size:74px;color:rgba(255,255,255,.12)}
+    .ai-output{margin-top:16px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:22px;padding:18px;line-height:1.65;white-space:pre-wrap;min-height:120px}
+    .report{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;background:#0b1220;color:#dbeafe;border-radius:22px;padding:20px;line-height:1.6;white-space:pre-wrap;font-size:.92rem}
+    .report-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
+    .mini-charts{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px}
+    .mini-chart{background:#fff;border:1px solid var(--line);border-radius:22px;padding:16px;min-height:260px}
+    .mini-chart h4{margin:0 0 10px;color:var(--navy)}
+    .mini-chart canvas{height:190px!important}
+    .pill-list{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+    .pill{background:#eef6ff;border:1px solid var(--line);color:#0b5ed7;padding:9px 12px;border-radius:999px;font-weight:800;font-size:.86rem}
+    footer{padding:36px 0;background:#071d49;color:#d8e9ff;margin-top:60px}
+    footer .container{display:flex;justify-content:space-between;gap:24px;align-items:center;flex-wrap:wrap}
+    @media(max-width:900px){.hero-grid,.grid-2,.sim-wrap,.risk3d-layout{grid-template-columns:1fr}.grid-3,.result-panel,.mini-charts{grid-template-columns:1fr}.links{display:none}.form-grid{grid-template-columns:1fr}.hero{padding-top:40px}}
+  
+    /* ===== AJUSTE FINAL: VISIBILIDAD 3D ===== */
+    .viewer-3d-real{background:linear-gradient(180deg,#1e3a5f 0%,#0b1220 100%)!important;border:2px solid rgba(147,197,253,.35)!important;box-shadow:0 35px 85px rgba(2,6,23,.45)!important}
+    .model-stage{background:radial-gradient(circle at 50% 35%,#475569 0%,#1e293b 38%,#020617 100%)!important;border:2px solid rgba(147,197,253,.35)!important;box-shadow:inset 0 0 80px rgba(59,130,246,.22), inset 0 -45px 80px rgba(0,0,0,.55),0 20px 50px rgba(0,0,0,.35)!important}
+    .model-stage model-viewer{background:transparent!important;filter:drop-shadow(0 22px 34px rgba(0,0,0,.55))}
+    .hotspot-real{font-size:1rem!important;padding:12px 18px!important;border:3px solid #fff!important;color:#fff!important;text-shadow:0 2px 4px rgba(0,0,0,.45)!important;box-shadow:0 0 0 7px rgba(255,255,255,.18),0 0 0 18px rgba(59,130,246,.18),0 24px 45px rgba(0,0,0,.55)!important}
+    .hotspot-temp{background:linear-gradient(180deg,#ff8585,#dc2626)!important}
+    .hotspot-axis{background:linear-gradient(180deg,#7dd3fc,#1d4ed8)!important}
+    .hotspot-lube{background:linear-gradient(180deg,#fde047,#d97706)!important}
+    .viewer-note-real{background:#ffffff!important;border:2px solid #bfdbfe!important;box-shadow:0 24px 50px rgba(15,23,42,.35)!important}
+
+  </style>
+</head>
+<body>
+
+  <div id="avisoLocal3D" class="aviso-local-3d" style="display:none">
+    Para ver los modelos 3D reales, abre el proyecto con <strong>ABRIR_RISKSIM.bat</strong> o súbelo a Vercel. No abras app.html directamente con file://.
+  </div>
+
+  <nav class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="#inicio"><img src="assets/risksim-logo.jpeg" alt="RiskSIM logo"><span>RiskSIM Lab</span></a>
+      <div class="links">
+        <a href="#inicio">Inicio</a><a href="#simulacion">Simulación</a><a href="#risk3d">RiskSIM 3D</a><a href="#ia">Gemini IA</a><a href="#reportes">Reportes</a><a href="#recursos">Recursos</a>
+      </div>
+      <div class="actions"><a class="btn btn-ghost" href="index.html">Documento</a><a class="btn btn-ghost" href="#simulacion">Ingresar</a><a class="btn btn-primary" href="#risk3d">Probar 3D</a></div>
+    </div>
+  </nav>
+
+  <header id="inicio" class="hero">
+    <div class="container hero-grid">
+      <div>
+        <div class="badge">✦ Análisis predictivo de fallos</div>
+        <h1>Simulación de riesgo industrial clara, visual e inteligente.</h1>
+        <p class="lead">RiskSIM Lab integra cálculo RI, confiabilidad estimada, gráficas dinámicas, simulación de maquinaria y análisis técnico con Gemini IA para apoyar decisiones de mantenimiento preventivo.</p>
+        <div class="actions"><a class="btn btn-primary" href="#simulacion">Iniciar simulación</a><a class="btn btn-ghost" href="#ia">Conectar Gemini IA</a></div>
+        <div class="pill-list"><span class="pill">RI automático</span><span class="pill">Gráficas dinámicas</span><span class="pill">Motor 3D</span><span class="pill">Reporte técnico</span></div>
+      </div>
+      <div class="hero-card">
+        <img class="logo-big" src="assets/risksim-logo.jpeg" alt="Logo RiskSIM">
+        <div class="hero-stats"><div class="stat"><strong>RI</strong><span>Índice de riesgo</span></div><div class="stat"><strong>3D</strong><span>Maquinaria visual</span></div><div class="stat"><strong>IA</strong><span>Gemini Assistant</span></div></div>
+      </div>
+    </div>
+  </header>
+
+  <section id="simulacion">
+    <div class="container">
+      <div class="section-head"><div><div class="eyebrow">Simulación en directo</div><h2>Calcula el riesgo y mira cómo cambian las variables.</h2></div><p>Ingresa los datos básicos del modo de fallo. La plataforma calcula el índice RI, el nivel de riesgo, la confiabilidad y la probabilidad acumulada estimada.</p></div>
+      <div class="sim-wrap">
+        <div class="card">
+          <h3>Datos del análisis</h3>
+          <div class="form-grid">
+            <div class="full"><label>Equipo o sistema</label><input id="equipo" value="Motor eléctrico industrial"></div>
+            <div class="full"><label>Modo de fallo</label><input id="modoFallo" value="Sobrecalentamiento por falta de lubricación"></div>
+            <div><label>P(M)</label><input id="pFallo" type="number" min="0" max="1" step="0.001" value="0.035"></div>
+            <div><label>P(Pérdida/M)</label><input id="pPerdida" type="number" min="0" max="1" step="0.001" value="0.120"></div>
+            <div><label>Exposición</label><input id="exposicion" type="number" min="1" step="1" value="1"></div>
+            <div><label>Condición</label><select id="condicion"><option>Operación normal</option><option>Uso continuo</option><option>Alta temperatura</option><option>Mantenimiento atrasado</option></select></div>
+          </div>
+          <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-primary" onclick="calcular()">Simular riesgo</button><button class="btn btn-ghost" onclick="cargarEjemplo()">Ejemplo guiado</button></div>
+        </div>
+        <div class="card">
+          <h3>Resultado técnico</h3>
+          <div class="result-panel"><div class="result"><span>RI</span><strong id="riValor">0.0042</strong></div><div class="result"><span>Confiabilidad</span><strong id="confValor">99.58%</strong></div><div class="result"><span>Prob. acumulada</span><strong id="acumValor">3.92%</strong></div></div>
+          <div><span id="nivelValor" class="level">Riesgo bajo</span></div>
+          <p id="recomendacion" style="margin-top:16px;color:#526072;line-height:1.6">Mantener control preventivo, revisar lubricación y monitorear temperatura del motor.</p>
+          <div class="tabs"><button class="tab active" onclick="cambiarGrafica('barras',this)">Variables</button><button class="tab" onclick="cambiarGrafica('linea',this)">Tendencia</button><button class="tab" onclick="cambiarGrafica('dona',this)">Composición</button></div>
+          <div class="chart-box"><canvas id="riskChart"></canvas></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <section id="risk3d">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">Simulación 3D real</div>
+          <h2>Modelos 3D interactivos para inspección técnica.</h2>
+        </div>
+        <p>Ahora el motor y la bomba se cargan como archivos GLB reales; el compresor usa una versión GLB ligera para cargar rápido. Puedes girarlos con el mouse, hacer zoom y revisar puntos críticos.</p>
+      </div>
+
+      <div class="risk3d-layout">
+        <div class="viewer-3d viewer-3d-real">
+          <div class="viewer-topbar">
+            <span id="titulo3D">Motor eléctrico industrial</span>
+            <strong id="estado3D">Riesgo bajo</strong>
+          </div>
+
+          <div class="model-stage" id="modelStage">
+            <model-viewer
+              id="modelo3D"
+              src="assets/modelos/motor.glb"
+              alt="Modelo 3D RiskSIM Lab"
+              camera-controls
+              touch-action="pan-y"
+              auto-rotate
+              auto-rotate-delay="1200"
+              rotation-per-second="24deg"
+              shadow-intensity="1.6"
+              exposure="1.35"
+              environment-image="neutral"
+              camera-orbit="35deg 68deg auto"
+              field-of-view="30deg"
+              bounds="tight"
+              interaction-prompt="auto"
+              loading="eager"
+              reveal="auto">
+              <div class="loading3d" slot="poster">Cargando modelo 3D...</div>
+            </model-viewer>
+
+            <button class="hotspot-real hotspot-temp" onclick="mostrarPuntoCritico('Temperatura','Zona donde puede evidenciarse sobrecalentamiento, pérdida de eficiencia o daño por falta de lubricación.')">Temperatura</button>
+            <button class="hotspot-real hotspot-axis" onclick="mostrarPuntoCritico('Eje / transmisión','Punto asociado a vibración, fricción, desalineación o desgaste mecánico.')">Eje</button>
+            <button class="hotspot-real hotspot-lube" onclick="mostrarPuntoCritico('Lubricación','Área clave para reducir fricción, controlar temperatura y evitar falla progresiva.')">Lubricación</button>
+          </div>
+
+          <div class="viewer-note viewer-note-real">
+            <b id="puntoTitulo">Punto crítico seleccionado</b>
+            <span id="puntoDetalle">Gira el modelo con el mouse, acerca/aleja con la rueda y presiona los puntos críticos para revisar la explicación.</span>
+          </div>
+        </div>
+
+        <div class="card control-3d">
+          <h3>Control de simulación 3D</h3>
+          <p>Selecciona el equipo real en GLB y sincroniza el ejemplo con el cálculo RI.</p>
+
+          <label>Equipo visual</label>
+          <select id="tipoEquipo3D" onchange="seleccionarEquipo3D(this.value)">
+            <option value="motor">Motor eléctrico industrial</option>
+            <option value="bomba">Bomba centrífuga</option>
+            <option value="compresor">Compresor industrial</option>
+          </select>
+
+          <div class="risk-meter">
+            <div class="meter-head"><span>Intensidad visual del riesgo</span><strong id="porcentaje3D">0.42%</strong></div>
+            <div class="meter-bar"><span id="barra3D"></span></div>
+          </div>
+
+          <div class="result-panel">
+            <div class="result"><span>RI</span><strong id="ri3D">0.0042</strong></div>
+            <div class="result"><span>Nivel</span><strong id="nivel3D">Bajo</strong></div>
+            <div class="result"><span>Acción</span><strong id="accion3D">Preventiva</strong></div>
+          </div>
+
+          <div class="card-mini">
+            <h4>Lectura técnica</h4>
+            <p id="lectura3D">El equipo se mantiene estable. Se recomienda control preventivo y monitoreo de temperatura/lubricación.</p>
+          </div>
+
+          <div class="report-actions">
+            <button class="btn btn-primary" onclick="calcular(); location.hash='simulacion'">Usar en simulador</button>
+            <button class="btn btn-ghost" onclick="centrarModelo3D()">Centrar modelo</button>
+            <button class="btn btn-ghost" onclick="alternarRotacion3D()">Pausar / girar</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-3 risk3d-info">
+        <div class="card"><h3>1. Temperatura</h3><p>Permite explicar el sobrecalentamiento y su relación con la probabilidad de fallo P(M).</p></div>
+        <div class="card"><h3>2. Eje y transmisión</h3><p>Relaciona vibración, desgaste y exposición operativa con el incremento del índice RI.</p></div>
+        <div class="card"><h3>3. Lubricación</h3><p>Representa el control preventivo que puede reducir pérdida, fricción y daño del equipo.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="ia">
+  <section id="ia">
+    <div class="container">
+      <div class="section-head"><div><div class="eyebrow">Extensión inteligente</div><h2>Gemini IA para recomendaciones técnicas automáticas.</h2></div><p>El botón llama a una función de Vercel ubicada en <strong>/api/gemini</strong>. La clave se guarda como variable de entorno, no dentro del HTML.</p></div>
+      <div class="grid-2">
+        <div class="ai-box">
+          <h3 style="margin-top:0;font-size:1.5rem">Asistente Inteligente RiskSIM Lab</h3>
+          <p>Genera una explicación técnica a partir del equipo, modo de fallo, RI, confiabilidad y nivel de riesgo.</p>
+          <button class="btn btn-primary" onclick="analizarConGemini()">Analizar con Gemini IA</button>
+          <div id="respuestaGemini" class="ai-output">Primero calcula el riesgo y luego presiona “Analizar con Gemini IA”.</div>
+        </div>
+        <div class="card">
+          <h3>Qué analiza la IA</h3>
+          <p>Gemini recibe los datos del simulador y devuelve una recomendación breve: interpretación del riesgo, acción preventiva, advertencia por exposición y criterios de mantenimiento.</p>
+          <div class="report" id="promptPreview">Equipo: Motor eléctrico industrial
+Modo de fallo: Sobrecalentamiento por falta de lubricación
+RI: 0.0042
+Nivel: Riesgo bajo
+Resultado: recomendación técnica automática</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="reportes">
+    <div class="container">
+      <div class="section-head"><div><div class="eyebrow">Reportes</div><h2>Informe técnico automático en PDF.</h2></div><p>Genera un informe con portada, tablas de valores, paso a paso, interpretación, conclusión, referencias APA 7 y tres gráficas dinámicas.</p></div>
+      <div class="card">
+        <div class="report" id="reporteTexto"></div>
+        <div class="report-actions">
+          <button class="btn btn-dark" onclick="copiarReporte()">Copiar reporte</button>
+          <button class="btn btn-primary" onclick="generarPDFTecnico()">Exportar PDF técnico APA</button>
+        </div>
+        <div class="mini-charts">
+          <div class="mini-chart"><h4>Figura 1. Variables de riesgo</h4><canvas id="chartVariablesPDF"></canvas></div>
+          <div class="mini-chart"><h4>Figura 2. Tendencia por exposición</h4><canvas id="chartTendenciaPDF"></canvas></div>
+          <div class="mini-chart"><h4>Figura 3. Composición del análisis</h4><canvas id="chartComposicionPDF"></canvas></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="recursos">
+    <div class="container">
+      <div class="section-head"><div><div class="eyebrow">Recursos</div><h2>Conceptos clave.</h2></div><p>Definiciones breves para que el módulo sea claro y amigable.</p></div>
+      <div class="grid-3"><div class="card"><h3>Índice RI</h3><p>Relaciona probabilidad del modo de fallo, pérdida condicionada y exposición.</p></div><div class="card"><h3>Confiabilidad</h3><p>Representa la probabilidad estimada de que el sistema continúe operando sin fallar.</p></div><div class="card"><h3>Probabilidad acumulada</h3><p>Ayuda a visualizar cómo puede aumentar el riesgo cuando se combinan condiciones.</p></div></div>
+    </div>
+  </section>
+
+  <footer><div class="container"><strong>RiskSIM Lab</strong><span>Simulación de fallos, confiabilidad y riesgo con Gemini IA.</span></div></footer>
+
+  <script>
+    let chart; let chartMode='barras';
+    let chartVariablesPDF, chartTendenciaPDF, chartComposicionPDF;
+    const $ = (id)=>document.getElementById(id);
+    function getData(){
+      const pFallo = Number($('pFallo').value||0), pPerdida=Number($('pPerdida').value||0), exp=Number($('exposicion').value||1);
+      const ri = Math.max(0, pFallo*pPerdida*exp);
+      const confiabilidad = Math.max(0, 1-ri);
+      const acumulada = Math.min(1, pFallo + pPerdida*0.03 + ri);
+      let nivel='Riesgo bajo', color='success', rec='Mantener control preventivo, revisar lubricación y monitorear temperatura del motor.';
+      if(ri>=0.15){nivel='Riesgo alto'; color='danger'; rec='Aplicar acción correctiva inmediata, detener el equipo si existe evidencia térmica y revisar el plan de mantenimiento.'}
+      else if(ri>=0.05){nivel='Riesgo medio'; color='warn'; rec='Planificar mantenimiento preventivo, verificar lubricación, temperatura y condiciones de operación.'}
+      return {pFallo,pPerdida,exp,ri,confiabilidad,acumulada,nivel,color,rec};
+    }
+    function calcular(){
+      const d=getData();
+      $('riValor').textContent=d.ri.toFixed(4);
+      $('confValor').textContent=(d.confiabilidad*100).toFixed(2)+'%';
+      $('acumValor').textContent=(d.acumulada*100).toFixed(2)+'%';
+      $('nivelValor').textContent=d.nivel;
+      $('nivelValor').style.background=d.color==='danger'?'#fff1f2':d.color==='warn'?'#fffbeb':'#ecfdf5';
+      $('nivelValor').style.color=d.color==='danger'?'#be123c':d.color==='warn'?'#b45309':'#087b55';
+      $('recomendacion').textContent=d.rec;
+      actualizarGrafica(); actualizarReporte(); actualizarPromptPreview(); actualizarGraficasReporte(); actualizarModulo3D();
+    }
+    function cambiarGrafica(mode,btn){chartMode=mode; document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); actualizarGrafica();}
+    function actualizarGrafica(){
+      const d=getData();
+      const ctx=$('riskChart'); if(chart) chart.destroy();
+      const common={responsive:true, maintainAspectRatio:false, plugins:{legend:{display:chartMode==='dona'}}};
+      if(chartMode==='linea'){
+        chart=new Chart(ctx,{type:'line',data:{labels:['Base','Exposición x2','Exposición x3','Escenario crítico'],datasets:[{label:'RI estimado',data:[d.ri,d.ri*2,d.ri*3,Math.min(.25,d.ri*5+d.pFallo)],borderWidth:3,tension:.42,fill:true}]},options:common});
+      } else if(chartMode==='dona'){
+        chart=new Chart(ctx,{type:'doughnut',data:{labels:['P(M)','P(Pérdida/M)','RI','Confiabilidad'],datasets:[{data:[d.pFallo,d.pPerdida,d.ri,d.confiabilidad]}]},options:common});
+      } else {
+        chart=new Chart(ctx,{type:'bar',data:{labels:['P(M)','P(Pérdida/M)','RI','Confiabilidad','Prob. acumulada'],datasets:[{label:'Valor',data:[d.pFallo,d.pPerdida,d.ri,d.confiabilidad,d.acumulada],borderWidth:1}]},options:{...common,scales:{y:{beginAtZero:true,max:1}}}});
+      }
+    }
+
+    function actualizarGraficasReporte(){
+      const d=getData();
+      const azul='#0b5ed7', celeste='#4cc9f0', azulOscuro='#071d49', verde='#10b981', naranja='#f59e0b';
+      if(chartVariablesPDF) chartVariablesPDF.destroy();
+      if(chartTendenciaPDF) chartTendenciaPDF.destroy();
+      if(chartComposicionPDF) chartComposicionPDF.destroy();
+
+      chartVariablesPDF = new Chart($('chartVariablesPDF'), {
+        type:'bar',
+        data:{labels:['P(M)','P(Pérdida/M)','RI','Confiabilidad','Prob. acumulada'], datasets:[{label:'Valor', data:[d.pFallo,d.pPerdida,d.ri,d.confiabilidad,d.acumulada], backgroundColor:[azul,celeste,naranja,verde,azulOscuro], borderRadius:10}]},
+        options:{responsive:true, maintainAspectRatio:false, animation:false, plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true,max:1}}}
+      });
+
+      chartTendenciaPDF = new Chart($('chartTendenciaPDF'), {
+        type:'line',
+        data:{labels:['Base','Exp. x2','Exp. x3','Crítico'], datasets:[{label:'RI estimado', data:[d.ri,d.ri*2,d.ri*3,Math.min(.25,d.ri*5+d.pFallo)], borderColor:azul, backgroundColor:'rgba(11,94,215,.14)', borderWidth:3, pointRadius:4, tension:.38, fill:true}]},
+        options:{responsive:true, maintainAspectRatio:false, animation:false, plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true}}}
+      });
+
+      chartComposicionPDF = new Chart($('chartComposicionPDF'), {
+        type:'doughnut',
+        data:{labels:['P(M)','P(Pérdida/M)','RI','Confiabilidad'], datasets:[{data:[d.pFallo,d.pPerdida,d.ri,d.confiabilidad], backgroundColor:[azul,celeste,naranja,verde]}]},
+        options:{responsive:true, maintainAspectRatio:false, animation:false, plugins:{legend:{position:'bottom'}}}
+      });
+    }
+    function actualizarReporte(){
+      const d=getData();
+      $('reporteTexto').textContent=`REPORTE TÉCNICO AUTOMÁTICO - RiskSIM Lab\n\nEquipo: ${$('equipo').value}\nModo de fallo: ${$('modoFallo').value}\nCondición operativa: ${$('condicion').value}\n\nFórmula: RI = P(M) × P(Pérdida/M) × Exposición\nCálculo: RI = ${d.pFallo} × ${d.pPerdida} × ${d.exp} = ${d.ri.toFixed(4)}\n\nNivel de riesgo: ${d.nivel}\nConfiabilidad estimada: ${(d.confiabilidad*100).toFixed(2)}%\nProbabilidad acumulada estimada: ${(d.acumulada*100).toFixed(2)}%\n\nRecomendación: ${d.rec}`;
+    }
+    function actualizarPromptPreview(){const d=getData(); $('promptPreview').textContent=`Equipo: ${$('equipo').value}\nModo de fallo: ${$('modoFallo').value}\nRI: ${d.ri.toFixed(4)}\nNivel: ${d.nivel}\nConfiabilidad: ${(d.confiabilidad*100).toFixed(2)}%\nIA: lista para generar recomendación técnica.`}
+    function cargarEjemplo(){ $('equipo').value='Motor eléctrico industrial'; $('modoFallo').value='Sobrecalentamiento por falta de lubricación'; $('pFallo').value='0.035'; $('pPerdida').value='0.120'; $('exposicion').value='1'; $('condicion').value='Operación normal'; calcular(); }
+    function copiarReporte(){ navigator.clipboard.writeText($('reporteTexto').textContent); alert('Reporte copiado.'); }
+    function marcarHotspots(){document.querySelectorAll('.hotspot').forEach(h=>{h.style.transform='scale(1.6)'; setTimeout(()=>h.style.transform='',1000)})}
+
+
+
+    function seleccionarEquipo3D(tipo){
+      const modelo=$('modelo3D');
+      const config={
+        motor:{
+          titulo:'Motor eléctrico industrial',
+          src:'assets/modelos/motor.glb',
+          equipo:'Motor eléctrico industrial',
+          falla:'Sobrecalentamiento por falta de lubricación',
+          orbit:'45deg 68deg auto'
+        },
+        bomba:{
+          titulo:'Bomba centrífuga',
+          src:'assets/modelos/bomba.glb',
+          equipo:'Bomba centrífuga',
+          falla:'Fuga y pérdida de presión por desgaste de sello',
+          orbit:'45deg 68deg auto'
+        },
+        compresor:{
+          titulo:'Compresor industrial',
+          src:'assets/modelos/compresor.glb',
+          equipo:'Compresor industrial',
+          falla:'Sobrepresión y vibración por mantenimiento atrasado',
+          orbit:'45deg 68deg auto'
+        }
+      };
+      const c=config[tipo] || config.motor;
+      $('titulo3D').textContent=c.titulo;
+      $('equipo').value=c.equipo;
+      $('modoFallo').value=c.falla;
+      if(modelo){
+        modelo.src=c.src;
+        modelo.cameraOrbit=c.orbit;
+        modelo.autoRotate=true;
+      }
+      calcular();
+      actualizarModulo3D();
+    }
+
+    function mostrarPuntoCritico(titulo, detalle){
+      $('puntoTitulo').textContent=titulo;
+      $('puntoDetalle').textContent=detalle;
+    }
+
+    function actualizarModulo3D(){
+      const d=getData();
+      const porcentaje=Math.min(100, Math.max(1, d.ri*1000));
+      const nivelCorto=d.nivel.replace('Riesgo ','');
+      if($('ri3D')) $('ri3D').textContent=d.ri.toFixed(4);
+      if($('nivel3D')) $('nivel3D').textContent=nivelCorto.charAt(0).toUpperCase()+nivelCorto.slice(1);
+      if($('estado3D')) $('estado3D').textContent=d.nivel;
+      if($('porcentaje3D')) $('porcentaje3D').textContent=(d.ri*100).toFixed(2)+'%';
+      if($('barra3D')) $('barra3D').style.width=porcentaje+'%';
+      if($('barra3D')) $('barra3D').classList.remove('medium','high');
+      if($('estado3D')){
+        $('estado3D').style.background='#ecfdf5';
+        $('estado3D').style.color='#087b55';
+      }
+
+      if(d.ri>=0.15){
+        if($('barra3D')) $('barra3D').classList.add('high');
+        if($('estado3D')){
+          $('estado3D').style.background='#fff1f2';
+          $('estado3D').style.color='#be123c';
+        }
+        if($('accion3D')) $('accion3D').textContent='Correctiva';
+        if($('lectura3D')) $('lectura3D').textContent='La simulación muestra condición crítica. Se recomienda intervención inmediata, revisión de temperatura, vibración, lubricación y posible parada controlada del equipo.';
+      }else if(d.ri>=0.05){
+        if($('barra3D')) $('barra3D').classList.add('medium');
+        if($('estado3D')){
+          $('estado3D').style.background='#fffbeb';
+          $('estado3D').style.color='#b45309';
+        }
+        if($('accion3D')) $('accion3D').textContent='Preventiva';
+        if($('lectura3D')) $('lectura3D').textContent='La simulación muestra riesgo medio. Conviene programar mantenimiento, inspeccionar el punto crítico y reducir exposición operativa.';
+      }else{
+        if($('accion3D')) $('accion3D').textContent='Preventiva';
+        if($('lectura3D')) $('lectura3D').textContent='El equipo se mantiene estable. Se recomienda control preventivo y monitoreo de temperatura/lubricación.';
+      }
+    }
+
+    function centrarModelo3D(){
+      const modelo=$('modelo3D');
+      if(modelo){
+        modelo.cameraOrbit='45deg 68deg auto';
+        modelo.fieldOfView='35deg';
+        modelo.autoRotate=true;
+      }
+    }
+
+    function alternarRotacion3D(){
+      const modelo=$('modelo3D');
+      if(modelo) modelo.autoRotate=!modelo.autoRotate;
+    }
+
+    function pdfText(doc, text, x, y, maxWidth, lineHeight=5){
+      const lines = doc.splitTextToSize(text, maxWidth);
+      doc.text(lines, x, y);
+      return y + lines.length * lineHeight;
+    }
+
+    function addFooter(doc){
+      const pageCount = doc.internal.getNumberOfPages();
+      for(let i=1;i<=pageCount;i++){
+        doc.setPage(i);
+        doc.setFontSize(8);
+        doc.setTextColor(100,116,139);
+        doc.text(`RiskSIM Lab - Informe técnico automático | Página ${i} de ${pageCount}`, 14, 286);
+      }
+    }
+
+    function generarInterpretacion(d){
+      if(d.ri >= 0.15) return 'El nivel de riesgo es alto. Se recomienda detener o limitar la operación si existen señales de sobrecalentamiento, vibración o pérdida funcional. El caso requiere acción correctiva inmediata y revisión técnica prioritaria.';
+      if(d.ri >= 0.05) return 'El nivel de riesgo es medio. Se recomienda programar mantenimiento preventivo, verificar lubricación, temperatura, exposición operativa y condiciones de trabajo antes de que el fallo evolucione.';
+      return 'El nivel de riesgo es bajo. El equipo puede mantenerse en operación bajo control preventivo, con inspecciones periódicas, revisión de lubricación y monitoreo de temperatura para evitar incremento de exposición.';
+    }
+
+    function generarConclusion(d){
+      return `Con los valores ingresados, el índice RI obtenido fue ${d.ri.toFixed(4)}, clasificado como ${d.nivel.toLowerCase()}. La confiabilidad estimada fue ${(d.confiabilidad*100).toFixed(2)}% y la probabilidad acumulada estimada fue ${(d.acumulada*100).toFixed(2)}%. El resultado permite priorizar acciones de mantenimiento y demuestra que RiskSIM Lab convierte datos probabilísticos en información técnica útil para la toma de decisiones.`;
+    }
+
+    async function generarPDFTecnico(){
+      calcular();
+      await new Promise(resolve => setTimeout(resolve, 350));
+      const d = getData();
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF('p','mm','a4');
+      const azul = [11,94,215], azulOscuro=[7,29,73], gris=[71,84,103];
+      const logo = document.querySelector('.brand img');
+
+      // Portada
+      doc.setFillColor(244,249,255); doc.rect(0,0,210,297,'F');
+      doc.setFillColor(7,29,73); doc.rect(0,0,210,24,'F');
+      doc.setTextColor(255,255,255); doc.setFont('helvetica','bold'); doc.setFontSize(14);
+      doc.text('RiskSIM Lab', 14, 15);
+      doc.setTextColor(...azulOscuro); doc.setFontSize(20);
+      doc.text('Informe técnico automático de simulación de riesgo', 14, 42);
+      if(logo && logo.complete){ try{ doc.addImage(logo, 'JPEG', 150, 31, 42, 42); }catch(e){} }
+      doc.setFontSize(11); doc.setFont('helvetica','normal'); doc.setTextColor(...gris);
+      let y=58;
+      y=pdfText(doc, 'Este informe presenta el análisis del índice de riesgo RI, la interpretación técnica del resultado, tablas de valores, procedimiento de cálculo, tres gráficas dinámicas, conclusión y referencias en formato APA 7.ª edición.', 14, y, 126, 5);
+      doc.setFont('helvetica','bold'); doc.setTextColor(...azulOscuro); doc.setFontSize(12);
+      doc.text('Datos generales', 14, y+8);
+      doc.autoTable({
+        startY:y+13,
+        head:[['Campo','Valor']],
+        body:[['Equipo o sistema', $('equipo').value], ['Modo de fallo', $('modoFallo').value], ['Condición operativa', $('condicion').value], ['Fecha de generación', new Date().toLocaleString('es-EC')]],
+        theme:'grid', headStyles:{fillColor:azulOscuro}, styles:{fontSize:9, cellPadding:3}, columnStyles:{0:{fontStyle:'bold',cellWidth:48}}
+      });
+
+      // Valores y procedimiento
+      y = doc.lastAutoTable.finalY + 10;
+      doc.setFontSize(12); doc.setTextColor(...azulOscuro); doc.setFont('helvetica','bold');
+      doc.text('Tabla de variables y resultados', 14, y);
+      doc.autoTable({
+        startY:y+5,
+        head:[['Variable','Valor','Interpretación']],
+        body:[
+          ['P(M)', d.pFallo.toFixed(4), 'Probabilidad del modo de fallo'],
+          ['P(Pérdida/M)', d.pPerdida.toFixed(4), 'Probabilidad de pérdida condicionada al fallo'],
+          ['Exposición', d.exp.toString(), 'Nivel o frecuencia de exposición operativa'],
+          ['RI', d.ri.toFixed(4), 'Índice de riesgo calculado'],
+          ['Nivel de riesgo', d.nivel, 'Clasificación técnica del resultado'],
+          ['Confiabilidad estimada', (d.confiabilidad*100).toFixed(2)+'%', 'Probabilidad estimada de operación sin falla'],
+          ['Probabilidad acumulada estimada', (d.acumulada*100).toFixed(2)+'%', 'Estimación complementaria del comportamiento del riesgo']
+        ],
+        theme:'striped', headStyles:{fillColor:azul}, styles:{fontSize:8.7, cellPadding:2.5}, columnStyles:{0:{fontStyle:'bold',cellWidth:44},1:{cellWidth:34}}
+      });
+
+      y=doc.lastAutoTable.finalY+9;
+      doc.setFontSize(12); doc.setFont('helvetica','bold'); doc.setTextColor(...azulOscuro);
+      doc.text('Procedimiento paso a paso',14,y);
+      doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.setTextColor(...gris);
+      const pasos = `1. Se identifica el equipo analizado: ${$('equipo').value}.\n2. Se define el modo de fallo: ${$('modoFallo').value}.\n3. Se registra P(M) = ${d.pFallo}.\n4. Se registra P(Pérdida/M) = ${d.pPerdida}.\n5. Se registra la exposición = ${d.exp}.\n6. Se aplica la fórmula: RI = P(M) × P(Pérdida/M) × Exposición.\n7. Sustitución: RI = ${d.pFallo} × ${d.pPerdida} × ${d.exp}.\n8. Resultado: RI = ${d.ri.toFixed(4)}.\n9. Clasificación: ${d.nivel}.`;
+      y=pdfText(doc,pasos,14,y+6,180,5);
+
+      doc.addPage();
+      doc.setFont('helvetica','bold'); doc.setFontSize(15); doc.setTextColor(...azulOscuro);
+      doc.text('Análisis gráfico del riesgo',14,20);
+      doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(...gris);
+      doc.text('Las siguientes figuras se generan automáticamente a partir de los valores ingresados en el simulador.',14,27);
+      const c1=$('chartVariablesPDF'), c2=$('chartTendenciaPDF'), c3=$('chartComposicionPDF');
+      try{
+        doc.addImage(c1.toDataURL('image/png',1.0),'PNG',14,36,180,55);
+        doc.setFontSize(8); doc.text('Figura 1. Distribución de variables principales de riesgo.',14,95);
+        doc.addImage(c2.toDataURL('image/png',1.0),'PNG',14,105,180,55);
+        doc.text('Figura 2. Tendencia estimada del RI ante aumento de exposición.',14,164);
+        doc.addImage(c3.toDataURL('image/png',1.0),'PNG',45,174,120,76);
+        doc.text('Figura 3. Composición del análisis de riesgo y confiabilidad.',14,255);
+      }catch(e){
+        doc.text('No se pudieron insertar las gráficas. Verifique que Chart.js haya cargado correctamente.',14,40);
+      }
+
+      doc.addPage();
+      y=20;
+      doc.setFont('helvetica','bold'); doc.setFontSize(14); doc.setTextColor(...azulOscuro);
+      doc.text('Interpretación técnica',14,y);
+      doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.setTextColor(...gris);
+      y=pdfText(doc, generarInterpretacion(d),14,y+8,180,5);
+      doc.setFont('helvetica','bold'); doc.setTextColor(...azulOscuro); doc.setFontSize(12);
+      doc.text('Recomendación técnica',14,y+8);
+      doc.setFont('helvetica','normal'); doc.setTextColor(...gris); doc.setFontSize(10);
+      y=pdfText(doc, d.rec,14,y+15,180,5);
+      doc.setFont('helvetica','bold'); doc.setTextColor(...azulOscuro); doc.setFontSize(12);
+      doc.text('Conclusión',14,y+8);
+      doc.setFont('helvetica','normal'); doc.setTextColor(...gris); doc.setFontSize(10);
+      y=pdfText(doc, generarConclusion(d),14,y+15,180,5);
+      doc.setFont('helvetica','bold'); doc.setTextColor(...azulOscuro); doc.setFontSize(12);
+      doc.text('Referencias en normas APA 7.ª edición',14,y+10);
+      doc.setFont('helvetica','normal'); doc.setTextColor(...gris); doc.setFontSize(8.5);
+      const refs = [
+        'Chart.js. (2025). Chart.js documentation. https://www.chartjs.org/docs/',
+        'International Organization for Standardization. (2018). ISO 31000:2018 Risk management — Guidelines. https://www.iso.org/standard/65694.html',
+        'MDN Web Docs. (2025). Introduction to events. https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Events',
+        'MDN Web Docs. (2026). Document Object Model (DOM). https://developer.mozilla.org/en-US/docs/Web/API/Document_Object_Model',
+        'National Institute of Standards and Technology. (2012). Guide for conducting risk assessments (Special Publication 800-30 Rev. 1). https://csrc.nist.gov/pubs/sp/800/30/r1/final',
+        'RiskSIM. (2026). RiskSIM Lab: Análisis predictivo de fallos. https://risk-sim-estilo-rcm-1.vercel.app/'
+      ];
+      y += 17;
+      refs.forEach(r=>{ y=pdfText(doc,r,14,y,180,4.2)+2; });
+      addFooter(doc);
+      const filename = `Informe_Tecnico_RiskSIM_${new Date().toISOString().slice(0,10)}.pdf`;
+      doc.save(filename);
+    }
+
+    async function analizarConGemini(){
+      calcular(); const d=getData(); const box=$('respuestaGemini'); box.textContent='Generando análisis con Gemini IA...';
+      const payload={equipo:$('equipo').value,modoFallo:$('modoFallo').value,probabilidadFallo:d.pFallo,probabilidadPerdida:d.pPerdida,exposicion:d.exp,indiceRiesgo:d.ri.toFixed(4),nivelRiesgo:d.nivel,confiabilidad:(d.confiabilidad*100).toFixed(2)+'%',probabilidadAcumulada:(d.acumulada*100).toFixed(2)+'%'};
+      try{
+        let res, data, usado='';
+        const endpoints=['/.netlify/functions/gemini','/api/gemini'];
+        let ultimoError='';
+        for(const ep of endpoints){
+          try{
+            res=await fetch(ep,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+            data=await res.json().catch(()=>({error:'Respuesta no JSON'}));
+            usado=ep;
+            if(res.ok) break;
+            ultimoError=(data && (data.error || data.detalle)) ? (data.error+' '+(data.detalle||'')) : ('HTTP '+res.status);
+          }catch(e){
+            ultimoError=e.message;
+          }
+        }
+        if(!res || !res.ok){
+          throw new Error('No se pudo conectar con Gemini. Endpoint probado: '+(usado||'ninguno')+'. Detalle: '+ultimoError);
+        }
+        box.textContent=data.recomendacion || 'No se recibió respuesta de Gemini IA.';
+      }catch(err){
+        box.textContent='No se pudo conectar con Gemini IA. En Netlify revisa que exista GEMINI_API_KEY, que esté desplegada la carpeta netlify/functions y vuelve a publicar el sitio. Detalle: '+err.message;
+      }
+    }
+    ['pFallo','pPerdida','exposicion','equipo','modoFallo','condicion'].forEach(id=>$(id).addEventListener('input',calcular));
+
+    function configurarAvisoLocal3D(){
+      const aviso=document.getElementById('avisoLocal3D');
+      if(aviso && location.protocol==='file:') aviso.style.display='block';
+      const modelo=document.getElementById('modelo3D');
+      const detalle=document.getElementById('puntoDetalle');
+      if(modelo){
+        modelo.addEventListener('load',()=>{ if(detalle) detalle.textContent='Modelo 3D cargado. Puedes girarlo con el mouse, acercar con la rueda y seleccionar puntos críticos.'; });
+        modelo.addEventListener('error',()=>{ if(detalle) detalle.textContent='El modelo no cargó porque el navegador bloquea archivos 3D abiertos con file://. Usa ABRIR_RISKSIM.bat o publica el proyecto en Vercel.'; });
+      }
+    }
+
+    window.addEventListener('load',()=>{configurarAvisoLocal3D(); seleccionarEquipo3D('motor'); calcular();});
+  </script>
+</body>
+</html>
